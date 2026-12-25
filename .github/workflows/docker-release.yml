@@ -24,8 +24,11 @@ jobs:
     steps:
       - name: Get latest upstream release
         id: upstream
+        env:
+          # Unauthenticated API calls share the runner IP's rate limit and fail randomly.
+          GH_TOKEN: ${{ github.token }}
         run: |
-          LATEST=$(curl -s https://api.github.com/repos/letsencrypt/unbound_exporter/releases/latest | jq -r .tag_name)
+          LATEST=$(gh api repos/letsencrypt/unbound_exporter/releases/latest --jq .tag_name)
           echo "version=$LATEST" >> $GITHUB_OUTPUT
           DOCKER_TAG=${LATEST#v}
           echo "docker_tag=$DOCKER_TAG" >> $GITHUB_OUTPUT
